@@ -1,21 +1,27 @@
-"""Gradio web app for RAG PDF Chatbot (LangChain + Gemini + Chroma)."""
+"""Gradio web app for RAG PDF Chatbot (LangChain + Gemini + Chroma).
+
+ZeroGPU-compatible for Hugging Face Spaces (lazy-loads embeddings inside @spaces.GPU).
+"""
 
 import os
 
 import gradio as gr
-from langchain.chains import ConversationalRetrievalChain
-from langchain_community.document_loaders import PyPDFLoader
-from langchain_community.vectorstores import Chroma
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
-splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)
+try:
+    import spaces
+except ImportError:
+    class _SpacesFallback:
+        @staticmethod
+        def GPU(fn=None, **_kwargs):
+            if fn is None:
+                return lambda f: f
+            return fn
+    spaces = _SpacesFallback()
 
 state = {"chain": None}
 
 
+@spaces.GPU(duration=60)
 def build_chain(pdf_file, api_key: str):
     key = (api_key or "").strip() or os.getenv("GOOGLE_API_KEY", "").strip()
     if not key:
@@ -23,11 +29,20 @@ def build_chain(pdf_file, api_key: str):
     if pdf_file is None:
         return "Please upload a PDF document first."
 
+    from langchain.chains import ConversationalRetrievalChain
+    from langchain_community.document_loaders import PyPDFLoader
+    from langchain_community.vectorstores import Chroma
+    from langchain_google_genai import ChatGoogleGenerativeAI
+    from langchain_huggingface import HuggingFaceEmbeddings
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
+
     os.environ["GOOGLE_API_KEY"] = key
     file_path = pdf_file if isinstance(pdf_file, str) else pdf_file.name
 
     docs = PyPDFLoader(file_path).load()
+    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)
     chunks = splitter.split_documents(docs)
+    embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
     db = Chroma.from_documents(chunks, embeddings)
     llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.1)
 
