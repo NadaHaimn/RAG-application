@@ -1,5 +1,11 @@
 # 📚 RAG Application for Educational Website
 
+[![Live Streamlit Demo](https://img.shields.io/badge/Live_Demo-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://rag-application-9ujtjsgcefqjawi5rwyemm.streamlit.app/)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NadaHaimn/RAG-application/blob/main/notebooks/RAG_PDF_Chatbot_LangChain_Gradio.ipynb)
+
+> **Web UIs Included:** Run [streamlit_app.py](streamlit_app.py) (pip install -r requirements.txt && streamlit run streamlit_app.py) or [gradio_app.py](gradio_app.py) (pip install -r requirements-gradio.txt && python gradio_app.py), or try the **[Live Streamlit App](https://rag-application-9ujtjsgcefqjawi5rwyemm.streamlit.app/)**.
+
+
 A Retrieval-Augmented Generation (RAG) system built specifically for **educational platforms**.  
 The goal of this project is to ensure that students interact only with **lesson-related content**, by requiring them to upload the study material before asking any questions.  
 This creates a focused, controlled, and academically reliable learning experience.
